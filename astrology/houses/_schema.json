@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grimoire.invalid/astrology/houses/_schema.json",
+  "schema_version": 1,
+  "entry_type": "astrology.house",
+  "title": "House",
+  "description": "The facts the compiler may take from one page in this category and write to database.json. Holds no entries itself.",
+  "x-readme": true,
+  "x-prose-sections": [
+    {
+      "heading": "Notes",
+      "personal": true
+    }
+  ],
+  "allOf": [
+    {
+      "$ref": "../../_system/_defs.json#/$defs/base"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "number": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12,
+      "x-from": "file",
+      "description": "From the file name, e.g. twelfth.md gives 12."
+    },
+    "subtitle": {
+      "$ref": "../../_system/_defs.json#/$defs/subtitle"
+    },
+    "summary": {
+      "type": "string",
+      "x-from": "summary"
+    },
+    "also_called": {
+      "$ref": "../../_system/_defs.json#/$defs/items",
+      "x-from": "line:Also called"
+    },
+    "angularity": {
+      "enum": [
+        "Angular",
+        "Succedent",
+        "Cadent"
+      ],
+      "x-from": "line:Angularity"
+    },
+    "joy": {
+      "$ref": "../../_system/_defs.json#/$defs/item",
+      "x-from": "line:Joy"
+    },
+    "natural_sign": {
+      "$ref": "../../_system/_defs.json#/$defs/item",
+      "x-from": "line:Natural sign"
+    },
+    "keywords": {
+      "$ref": "../../_system/_defs.json#/$defs/keywords"
+    },
+    "key_sources": {
+      "$ref": "../../_system/_defs.json#/$defs/key_sources"
+    }
+  },
+  "required": [
+    "number",
+    "subtitle",
+    "summary",
+    "angularity"
+  ],
+  "unevaluatedProperties": false
+}

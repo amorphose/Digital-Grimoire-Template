@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grimoire.invalid/materials/_schema.json",
+  "schema_version": 1,
+  "entry_type": "material",
+  "title": "Material",
+  "description": "The facts the compiler may take from one page in this category and write to database.json. Holds no entries itself.",
+  "x-readme": true,
+  "x-readme-headings": true,
+  "x-prose-sections": [
+    {
+      "heading": "Notes",
+      "personal": true
+    }
+  ],
+  "allOf": [
+    {
+      "$ref": "../_system/_defs.json#/$defs/base"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "also_called": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "line:Also called"
+    },
+    "from": {
+      "type": "string",
+      "x-from": "line:From"
+    },
+    "type": {
+      "type": "string",
+      "x-from": "line:Type"
+    },
+    "uses": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "line:Uses"
+    },
+    "correspondences": {
+      "type": "object",
+      "x-from": "table:Correspondences",
+      "properties": {
+        "astrology": {
+          "$ref": "../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Astrology",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        },
+        "associated_with": {
+          "$ref": "../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Associated with",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        }
+      },
+      "additionalProperties": false
+    },
+    "offered_to": {
+      "type": "array",
+      "items": {
+        "$ref": "../_system/_defs.json#/$defs/linked_row"
+      },
+      "x-from": "table:Offered to"
+    },
+    "used_in": {
+      "type": "array",
+      "x-from": "section:Used in",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "ref": {
+            "$ref": "../_system/_defs.json#/$defs/id"
+          },
+          "kind": {
+            "enum": [
+              "spell",
+              "ritual",
+              "alchemy"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "key_sources": {
+      "$ref": "../_system/_defs.json#/$defs/key_sources"
+    }
+  },
+  "required": [
+    "type"
+  ],
+  "unevaluatedProperties": false
+}

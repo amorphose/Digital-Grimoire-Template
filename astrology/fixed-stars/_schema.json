@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grimoire.invalid/astrology/fixed-stars/_schema.json",
+  "schema_version": 1,
+  "entry_type": "astrology.fixed_star",
+  "title": "Fixed star",
+  "description": "The facts the compiler may take from one page in this category and write to database.json. Holds no entries itself. Pages sit in astrology/fixed-stars/pages/.",
+  "x-readme": true,
+  "x-prose-sections": [
+    {
+      "heading": "Lore"
+    },
+    {
+      "heading": "Notes",
+      "personal": true
+    }
+  ],
+  "allOf": [
+    {
+      "$ref": "../../_system/_defs.json#/$defs/base"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "subtitle": {
+      "$ref": "../../_system/_defs.json#/$defs/subtitle"
+    },
+    "summary": {
+      "type": "string",
+      "x-from": "summary"
+    },
+    "also_called": {
+      "$ref": "../../_system/_defs.json#/$defs/items",
+      "x-from": "line:Also called"
+    },
+    "constellation": {
+      "type": "string",
+      "x-from": "line:Constellation",
+      "description": "The constellation and where in its figure the star sits, e.g. 'Leo, on the Lion's heart'."
+    },
+    "position": {
+      "type": "string",
+      "x-from": "line:Position",
+      "description": "Tropical sign and degree today, e.g. 'Virgo 0°'."
+    },
+    "brightness": {
+      "type": "string",
+      "x-from": "line:Brightness",
+      "description": "Apparent magnitude and color, e.g. 'magnitude 1.4, blue-white'."
+    },
+    "nature": {
+      "type": "string",
+      "x-from": "line:Nature",
+      "description": "The planets whose nature the star shares, after Ptolemy, e.g. 'Of Mars and Jupiter'."
+    },
+    "keywords": {
+      "$ref": "../../_system/_defs.json#/$defs/keywords"
+    },
+    "correspondences": {
+      "type": "object",
+      "x-from": "table:Correspondences",
+      "properties": {
+        "stones": {
+          "$ref": "../../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Stones",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        },
+        "plants": {
+          "$ref": "../../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Plants",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        }
+      },
+      "additionalProperties": false
+    },
+    "key_sources": {
+      "$ref": "../../_system/_defs.json#/$defs/key_sources"
+    }
+  },
+  "required": [
+    "subtitle",
+    "summary"
+  ],
+  "unevaluatedProperties": false
+}

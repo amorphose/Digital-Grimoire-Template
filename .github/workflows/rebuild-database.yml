@@ -1,0 +1,60 @@
+# Rebuilds database.json from the pages and commits it to main.
+# Runs only when started by hand: Actions tab > Rebuild database > Run workflow.
+# Always rebuilds main, whatever branch is picked in the Run workflow menu.
+# Refuses to write anything if any page has an error or a warning.
+# Shares its concurrency group with Package grimoire, since both commit database.json,
+# so the two never run at the same time.
+
+name: Rebuild database
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: grimoire-database-write   # shared with Package grimoire: both commit database.json
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash   # explicit bash adds pipefail, so a compiler failure can't hide behind tee
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install the compiler's requirements
+        run: pip install -r _system/compiler/requirements.txt
+
+      - name: Check every page before rebuilding
+        run: |
+          python _system/compiler/compile.py --check | tee report.txt
+          if grep -q '^Warnings (' report.txt; then
+            echo "::error::The compiler gave warnings. Fix them before rebuilding."
+            exit 1
+          fi
+
+      - name: Build database.json
+        run: python _system/compiler/compile.py
+
+      - name: Commit database.json if it changed
+        run: |
+          if git diff --quiet -- _system/database.json; then
+            echo "database.json was already up to date. Nothing to commit." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add _system/database.json
+          git commit -m "chore(database): regenerate database.json from all pages"
+          git push origin HEAD:main   # the run stops here if it fails
+          echo "Committed a new database.json and pushed it to main." >> "$GITHUB_STEP_SUMMARY"

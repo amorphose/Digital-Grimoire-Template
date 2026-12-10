@@ -1,0 +1,109 @@
+# Makes a .grim bundle (database.json + every image it uses) for the decoder.
+# Runs only when started by hand: Actions tab > Package grimoire > Run workflow.
+# Always uses main, whatever branch is picked in the Run workflow menu.
+# The bundle is offered as a download on the run's page and is never committed.
+# The box "Rebuild and commit database.json first" (ticked by default) does what
+# Rebuild database does in the same run: if database.json is behind the pages, the
+# rebuilt one is committed to main along with the bundle's version record. So when a
+# run with the box ticked succeeds, the bundle never holds a database that main doesn't
+# have. Untick it and database.json is rebuilt only inside this runner, as before, and
+# only the version record is committed.
+# The bundle is offered for download only after its commits have reached main, so a
+# failed push never leaves a bundle behind. Shares its concurrency group with Rebuild
+# database, since both commit database.json, so the two never run at the same time.
+# Besides database.json, the only things committed are the small version record,
+# _system/version.json, so the next bundle knows what this one held, and
+# _system/settings.json the one time a new id is made, so that id is kept.
+# Refuses to make a bundle if any page has an error or a warning.
+
+name: Package grimoire
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit_database:
+        description: Rebuild and commit database.json first
+        type: boolean
+        default: true
+
+permissions:
+  contents: write   # only to commit database.json and the version record
+
+concurrency:
+  group: grimoire-database-write   # shared with Rebuild database: both commit database.json
+  cancel-in-progress: false
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash   # explicit bash adds pipefail, so a compiler failure can't hide behind tee
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install the compiler's requirements
+        run: pip install -r _system/compiler/requirements.txt
+
+      - name: Check every page before bundling
+        run: |
+          python _system/compiler/compile.py --check | tee report.txt
+          if grep -q '^Warnings (' report.txt; then
+            echo "::error::The compiler gave warnings. Fix them before packaging the grimoire."
+            exit 1
+          fi
+
+      - name: Make the bundle
+        id: bundle
+        run: |
+          mkdir out
+          python _system/compiler/bundle.py --out out
+          name="$(basename out/*.grim .grim)"
+          version="$(python -c "import json; print(json.load(open('_system/version.json'))['version'])")"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Commit database.json (if ticked) and the version record if they changed
+        env:
+          COMMIT_DATABASE: ${{ inputs.commit_database }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          committed=""
+          if [ "$COMMIT_DATABASE" = "true" ]; then
+            if git diff --quiet -- _system/database.json; then
+              echo "database.json was already up to date. Nothing to commit for it." >> "$GITHUB_STEP_SUMMARY"
+            else
+              git add _system/database.json
+              git commit -m "chore(database): regenerate database.json from all pages"
+              committed="$committed- a new database.json"$'\n'
+            fi
+          fi
+          if [ -z "$(git status --porcelain -- _system/version.json _system/settings.json)" ]; then
+            echo "Nothing changed since the last bundle, so the version record stays as it is." >> "$GITHUB_STEP_SUMMARY"
+          else
+            git add _system/version.json _system/settings.json   # settings.json changes only when a first id is made
+            git commit -m "chore(grimoire): record bundle version ${{ steps.bundle.outputs.version }}"
+            committed="$committed- the version record"$'\n'
+          fi
+          if [ -n "$committed" ]; then
+            git push origin HEAD:main   # both commits go out in one push; the run stops here if it fails
+            printf 'Pushed to main:\n\n%s' "$committed" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Offer the bundle as a download
+        uses: actions/upload-artifact@v7
+        with:
+          path: out/${{ steps.bundle.outputs.name }}.grim
+          archive: false         # the .grim downloads as itself, not wrapped in another zip
+          retention-days: 7      # each is ~75 MB, so old ones are cleared after a week
+          if-no-files-found: error
+
+      - name: Say where the bundle is
+        run: echo "Made **${{ steps.bundle.outputs.name }}.grim**, version **${{ steps.bundle.outputs.version }}**. Download it under Artifacts at the bottom of this page." >> "$GITHUB_STEP_SUMMARY"

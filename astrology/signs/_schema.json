@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grimoire.invalid/astrology/signs/_schema.json",
+  "schema_version": 1,
+  "entry_type": "astrology.sign",
+  "title": "Sign",
+  "description": "The facts the compiler may take from one page in this category and write to database.json. Holds no entries itself.",
+  "x-readme": true,
+  "x-prose-sections": [
+    {
+      "heading": "Lore"
+    },
+    {
+      "heading": "Notes",
+      "personal": true
+    }
+  ],
+  "allOf": [
+    {
+      "$ref": "../../_system/_defs.json#/$defs/base"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "glyph": {
+      "type": "string",
+      "x-from": "glyph",
+      "description": "Without the U+FE0E text selector."
+    },
+    "subtitle": {
+      "$ref": "../../_system/_defs.json#/$defs/subtitle"
+    },
+    "summary": {
+      "type": "string",
+      "x-from": "summary"
+    },
+    "sun_dates": {
+      "type": "string",
+      "x-from": "line:Sun's dates"
+    },
+    "modality": {
+      "enum": [
+        "Cardinal",
+        "Fixed",
+        "Mutable"
+      ],
+      "x-from": "line:Modality"
+    },
+    "polarity": {
+      "type": "string",
+      "x-from": "line:Polarity",
+      "description": "e.g. 'Masculine, diurnal'."
+    },
+    "ruler": {
+      "$ref": "../../_system/_defs.json#/$defs/items",
+      "x-from": "line:Ruler"
+    },
+    "modern_ruler": {
+      "$ref": "../../_system/_defs.json#/$defs/items",
+      "x-from": "line:Modern ruler"
+    },
+    "exaltation": {
+      "$ref": "../../_system/_defs.json#/$defs/items",
+      "x-from": "line:Exaltation"
+    },
+    "detriment": {
+      "$ref": "../../_system/_defs.json#/$defs/items",
+      "x-from": "line:Detriment"
+    },
+    "fall": {
+      "$ref": "../../_system/_defs.json#/$defs/items",
+      "x-from": "line:Fall"
+    },
+    "keywords": {
+      "$ref": "../../_system/_defs.json#/$defs/keywords"
+    },
+    "correspondences": {
+      "type": "object",
+      "x-from": "table:Correspondences",
+      "properties": {
+        "element": {
+          "$ref": "../../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Element"
+        },
+        "color": {
+          "$ref": "../../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Color"
+        },
+        "animals": {
+          "$ref": "../../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Animals",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        },
+        "stones": {
+          "$ref": "../../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Stones",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        },
+        "body": {
+          "$ref": "../../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Body",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        },
+        "tarot": {
+          "$ref": "../../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Tarot",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        }
+      },
+      "additionalProperties": false
+    },
+    "decans": {
+      "type": "array",
+      "x-from": "table:Decans",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "enum": [
+              "First",
+              "Second",
+              "Third"
+            ]
+          },
+          "start_degree": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30
+          },
+          "end_degree": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30
+          },
+          "ruler": {
+            "$ref": "../../_system/_defs.json#/$defs/item"
+          },
+          "modern_ruler": {
+            "$ref": "../../_system/_defs.json#/$defs/item"
+          },
+          "tarot": {
+            "$ref": "../../_system/_defs.json#/$defs/item"
+          }
+        },
+        "required": [
+          "position",
+          "start_degree",
+          "end_degree"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "stars": {
+      "type": "array",
+      "x-from": "section:Stars",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "meaning": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "description": "Where it sits in the figure."
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "key_sources": {
+      "$ref": "../../_system/_defs.json#/$defs/key_sources"
+    }
+  },
+  "required": [
+    "glyph",
+    "subtitle",
+    "summary"
+  ],
+  "unevaluatedProperties": false
+}

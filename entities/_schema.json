@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grimoire.invalid/entities/_schema.json",
+  "schema_version": 1,
+  "entry_type": "entity",
+  "title": "Entity",
+  "description": "The facts the compiler may take from one page in this category and write to database.json. Holds no entries itself.",
+  "x-readme": true,
+  "x-readme-headings": true,
+  "x-prose-sections": [
+    {
+      "heading": "Notes",
+      "personal": true
+    }
+  ],
+  "allOf": [
+    {
+      "$ref": "../_system/_defs.json#/$defs/base"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "subtitle": {
+      "$ref": "../_system/_defs.json#/$defs/subtitle"
+    },
+    "summary": {
+      "type": "string",
+      "x-from": "summary"
+    },
+    "traditions": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "traditions"
+    },
+    "also_called": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "line:Also called"
+    },
+    "domains": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "line:Domains"
+    },
+    "family": {
+      "type": "array",
+      "x-from": "line:Family",
+      "description": "One object per · part, e.g. 'daughter of **Ouranos** and **Gaia**'. Bold names become members.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "relation": {
+            "type": "string",
+            "description": "e.g. 'daughter of', 'consort of', 'mother of'."
+          },
+          "members": {
+            "$ref": "../_system/_defs.json#/$defs/items"
+          },
+          "qualifier": {
+            "type": "string",
+            "description": "Any *(italic bracket)*, kept as markdown, e.g. '(of **Persephone**, as Zagreus)'."
+          }
+        },
+        "required": [
+          "relation",
+          "members"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "epithets": {
+      "type": "array",
+      "x-from": "table:Epithets",
+      "items": {
+        "type": "object",
+        "properties": {
+          "epithet": {
+            "type": "string"
+          },
+          "original": {
+            "type": "string",
+            "description": "As copied from the edition, in its own script."
+          },
+          "source": {
+            "type": "string",
+            "description": "Markdown, e.g. 'Hesiod, *Theogony* 54'."
+          },
+          "note": {
+            "type": "string",
+            "description": "The numbered footnote under the table, if the epithet has one.",
+            "x-from": "footnote:Epithets"
+          }
+        },
+        "required": [
+          "epithet",
+          "original",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "correspondences": {
+      "type": "object",
+      "x-from": "table:Correspondences",
+      "properties": {
+        "number": {
+          "$ref": "../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Number"
+        },
+        "element": {
+          "$ref": "../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Element"
+        },
+        "color": {
+          "$ref": "../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Color"
+        },
+        "plants": {
+          "$ref": "../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Plants",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        },
+        "animals": {
+          "$ref": "../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Animals",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        },
+        "materials": {
+          "$ref": "../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Materials",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        },
+        "symbols": {
+          "$ref": "../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Symbols",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        },
+        "offerings": {
+          "$ref": "../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Offerings",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        },
+        "astrology": {
+          "$ref": "../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Astrology",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        }
+      },
+      "additionalProperties": false
+    },
+    "correspondences_footnote": {
+      "type": "string",
+      "x-from": "footnote:Correspondences"
+    },
+    "invoked_in": {
+      "type": "array",
+      "x-from": "section:Invoked in",
+      "description": "Rituals and spells whose Offered to or Called on names this figure.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "ref": {
+            "$ref": "../_system/_defs.json#/$defs/id"
+          },
+          "kind": {
+            "enum": [
+              "spell",
+              "ritual"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "sacred_places": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "x-from": "section:Sacred places",
+      "description": "Each place with its short clause, plain text."
+    },
+    "related_figures": {
+      "type": "array",
+      "items": {
+        "$ref": "../_system/_defs.json#/$defs/linked_row"
+      },
+      "x-from": "table:Related figures"
+    },
+    "referenced_in": {
+      "type": "array",
+      "x-from": "section:Referenced in",
+      "description": "Texts that name this figure in their translation, linked to their pages.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "ref": {
+            "$ref": "../_system/_defs.json#/$defs/id"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "key_sources": {
+      "$ref": "../_system/_defs.json#/$defs/key_sources"
+    }
+  },
+  "required": [
+    "subtitle",
+    "summary"
+  ],
+  "unevaluatedProperties": false
+}

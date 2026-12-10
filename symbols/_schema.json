@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grimoire.invalid/symbols/_schema.json",
+  "schema_version": 1,
+  "entry_type": "symbol",
+  "title": "Symbol",
+  "description": "The facts the compiler may take from one page in this category and write to database.json. Holds no entries itself.",
+  "x-readme": true,
+  "x-prose-sections": [
+    {
+      "heading": "Notes",
+      "personal": true
+    }
+  ],
+  "allOf": [
+    {
+      "$ref": "../_system/_defs.json#/$defs/base"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "traditions": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "traditions"
+    },
+    "also_called": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "line:Also called"
+    },
+    "type": {
+      "type": "string",
+      "x-from": "line:Type"
+    },
+    "meaning": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "line:Meaning"
+    },
+    "correspondences": {
+      "type": "object",
+      "x-from": "table:Correspondences",
+      "properties": {
+        "number": {
+          "$ref": "../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Number"
+        },
+        "astrology": {
+          "$ref": "../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Astrology",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        }
+      },
+      "additionalProperties": false
+    },
+    "appears_in": {
+      "type": "array",
+      "items": {
+        "$ref": "../_system/_defs.json#/$defs/linked_row"
+      },
+      "x-from": "table:Appears in"
+    },
+    "key_sources": {
+      "$ref": "../_system/_defs.json#/$defs/key_sources"
+    }
+  },
+  "required": [
+    "type"
+  ],
+  "unevaluatedProperties": false
+}

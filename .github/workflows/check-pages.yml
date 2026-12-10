@@ -1,0 +1,48 @@
+# Runs the compiler's checks on every push to main. Nothing is committed.
+# Red X: a page has an error or a warning. Green tick: every page is accepted.
+# If database.json is behind the pages, the run stays green and says so in its summary.
+
+name: Check pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash   # explicit bash adds pipefail, so a compiler failure can't hide behind tee
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install the compiler's requirements
+        run: pip install -r _system/compiler/requirements.txt
+
+      - name: Check every page
+        run: |
+          python _system/compiler/compile.py --check | tee report.txt
+          if grep -q '^Warnings (' report.txt; then
+            echo "::error::The compiler gave warnings. See the report above."
+            exit 1
+          fi
+
+      - name: Say whether database.json is up to date
+        # Builds a throwaway copy inside this runner only; it is never committed.
+        run: |
+          python _system/compiler/compile.py > /dev/null
+          if git diff --quiet -- _system/database.json; then
+            echo "database.json is up to date with the pages." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::notice::database.json is behind the pages. Run the Rebuild database action when you're ready."
+            echo "database.json is behind the pages. Run **Rebuild database** from the Actions tab when you're ready." >> "$GITHUB_STEP_SUMMARY"
+          fi

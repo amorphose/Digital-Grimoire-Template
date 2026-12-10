@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grimoire.invalid/alchemy/_schema.json",
+  "schema_version": 1,
+  "entry_type": "alchemy",
+  "title": "Alchemy",
+  "description": "The facts the compiler may take from one page in this category and write to database.json. Holds no entries itself.",
+  "x-readme-groups": true,
+  "x-prose-sections": [
+    {
+      "heading": "Equipment"
+    },
+    {
+      "heading": "Method"
+    },
+    {
+      "heading": "Notes",
+      "personal": true
+    }
+  ],
+  "allOf": [
+    {
+      "$ref": "../_system/_defs.json#/$defs/base"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "traditions": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "traditions"
+    },
+    "also_called": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "line:Also called"
+    },
+    "made_from": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "line:Made from",
+      "description": "The main ingredients: materials, or other alchemical preparations. ref points to their page in the grimoire, when there is one."
+    },
+    "type": {
+      "type": "string",
+      "x-from": "line:Type",
+      "description": "What it is, e.g. elixir, distillate, transmutation, potion, pigment, dye, ink."
+    },
+    "uses": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "line:Uses"
+    },
+    "correspondences": {
+      "type": "object",
+      "x-from": "table:Correspondences",
+      "properties": {
+        "element": {
+          "$ref": "../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Element"
+        },
+        "astrology": {
+          "$ref": "../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Astrology",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        },
+        "attributed_to": {
+          "$ref": "../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Attributed to",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row. Only entities or figures with pages in the grimoire, never a human author."
+        }
+      },
+      "additionalProperties": false
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "$ref": "../_system/_defs.json#/$defs/linked_row"
+      },
+      "x-from": "table:Materials",
+      "description": "Every material in the recipe, with what kind and how much."
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "$ref": "../_system/_defs.json#/$defs/linked_row"
+      },
+      "x-from": "table:Operations"
+    },
+    "key_sources": {
+      "$ref": "../_system/_defs.json#/$defs/key_sources"
+    }
+  },
+  "required": [
+    "type"
+  ],
+  "unevaluatedProperties": false
+}

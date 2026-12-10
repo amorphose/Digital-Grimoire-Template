@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grimoire.invalid/rituals/_schema.json",
+  "schema_version": 1,
+  "entry_type": "ritual",
+  "title": "Ritual",
+  "description": "The facts the compiler may take from one page in this category and write to database.json. Holds no entries itself.",
+  "x-readme-groups": true,
+  "x-prose-sections": [
+    {
+      "heading": "Equipment"
+    },
+    {
+      "heading": "Preparation"
+    },
+    {
+      "heading": "Method"
+    },
+    {
+      "heading": "Hymn"
+    },
+    {
+      "heading": "Notes",
+      "personal": true
+    },
+    {
+      "heading": "*",
+      "description": "Other prose sections not matched by an explicit heading, such as Prayer. Original-language text in a <details> block belongs to the Hymn or Prayer section it sits in."
+    }
+  ],
+  "allOf": [
+    {
+      "$ref": "../_system/_defs.json#/$defs/base"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "traditions": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "traditions"
+    },
+    "offered_to": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "line:Offered to",
+      "description": "The entities the rite honours. ref points to their page in the grimoire."
+    },
+    "type": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "line:Type",
+      "description": "What kind of rite it is, e.g. hymn, incense offering, libation, supper offering."
+    },
+    "timing": {
+      "type": "string",
+      "x-from": "line:Timing"
+    },
+    "purpose": {
+      "type": "string",
+      "x-from": "line:Purpose"
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "$ref": "../_system/_defs.json#/$defs/linked_row"
+      },
+      "x-from": "table:Materials",
+      "description": "Every material the rite uses, with what kind and how much. ref points to its materials page, when there is one."
+    },
+    "key_sources": {
+      "$ref": "../_system/_defs.json#/$defs/key_sources"
+    }
+  },
+  "required": [
+    "type",
+    "purpose"
+  ],
+  "unevaluatedProperties": false
+}

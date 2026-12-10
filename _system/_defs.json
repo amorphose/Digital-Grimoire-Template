@@ -1,0 +1,653 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grimoire.invalid/_system/_defs.json",
+  "title": "Shared definitions",
+  "description": "Building blocks shared by every category _schema.json. A list written 'a · b · c' on a page becomes an array.",
+  "x-from-grammar": {
+    "description": "Every x-from value is one of these forms, so the compiler parses a small fixed grammar. The header is everything above the first --- divider; the body is everything below it.",
+    "forms": {
+      "file": "Worked out from the file's path, not read from the page.",
+      "title": "The # line.",
+      "glyph": "The symbol after the title on the # line.",
+      "image": "The <img> tag under the title.",
+      "caption": "The <sub> credit line in the header.",
+      "subtitle": "The ### line in the header: original words · meaning.",
+      "summary": "The bold one-line description in the header.",
+      "traditions": "The italic line in the header.",
+      "line:<Label>": "A bold-labelled header line, e.g. line:Domains. Several labels can share one line, separated by ·.",
+      "table:<Heading>": "The whole table under a body ### heading.",
+      "table:<Heading>/<Row>": "One row of a two-column table, matched by its bold label. * matches any text, e.g. table:Sources/* text.",
+      "footnote:<Heading>": "The <sub> line under the table of that heading; numbered footnotes (¹ ²) attach to the rows that carry them.",
+      "section:<Heading>": "The · list under a body ### heading.",
+      "sections": "Every ## and ### heading in the body, in order. Read from the page, unlike file.",
+      "body": "The prose sections listed under x-prose-sections, turned into blocks. Read after every other field, so a section another field reads is never prose."
+    }
+  },
+  "x-prose-sections-rules": {
+    "description": "Each category schema lists its prose sections under x-prose-sections. The compiler copies them into each entry's body field as blocks (see $defs/body).",
+    "heading": "Matches a body ## or ### heading exactly.",
+    "*": "A heading of * matches any body ## or ### heading not matched by another x-prose-sections entry and not used by any x-from in the schema (so Sources or Correspondences are never prose). Used for the parts of long texts, e.g. 'Saying 1'.",
+    "personal": "true marks the section as the owner's own material (e.g. Notes). The compiler copies the mark onto the section in body, so a public build can leave it out."
+  },
+  "x-readme-groups-rules": {
+    "description": "A category schema with \"x-readme-groups\": true gets the groups its README.md sorts its pages into, written to the database's top-level groups as {category: [{name, entries: [id, ...], variants: {id: [id, ...]}}]} in the README's order. A group starts at a ### heading or a bold full-width table row and holds the category's pages linked after it. A page linked inside <sub> within one table row (<tr> to </tr>), after the row's own page, is a variant of that page: it stays in entries, right after its page, and is listed under it in variants, which is there only when the group has some. A page in no group, a link to a page that doesn't exist, and a page in two groups are warnings."
+  },
+  "x-collections-rules": {
+    "description": "A category schema with \"x-collections\": true keeps pages in collection folders, each with its own README.md, and gets them written to the database's top-level collections as {category: {collections: [...], standalone: [id, ...]}}. Collections and standalone pages come in the order the category README links them. Each collection holds its README header (id, title, summary, traditions, fields as [{label, items}], intro paragraphs), its cover image from the category README (src, alt, caption from the numbered footnote), and contents: its pages in the order of its 'In this grimoire' table, as [{name, entries: [{id, note}]}], where name is a bold full-width group row or null. Its README's other ### sections go into body, as prose sections like an entry's body ($defs/body). A collection or standalone page the README doesn't list goes last, with a warning; so does a page its collection's table leaves out. A contents link to another collection's page is a warning and is left out. A collection folder with no README.md gets its folder name and its pages in file order, with a warning."
+  },
+  "x-readme-rules": {
+    "description": "A category schema with \"x-readme\": true gets its whole README.md written to the database's top-level readmes as {id: readme}, and so does a folder with no schema that holds such a category (divination/, astrology/), whose index lists its subcategories instead of pages. A readme is {id, title, summary, traditions, fields, intro, image, index, columns, contents, body}, each only when the README has it. The header (above the first ---) gives title, the bold tagline (summary), the italic traditions, bold-labeled rows (fields), plain paragraphs (intro) and one image with its <sub> caption; any other header line (a table, list or quote) is a warning, since it is not carried. The index is the first table in '### In this grimoire', or else the first table anywhere in the README that links a page (or, for a parent folder, a subcategory's README). A schema that also says \"x-readme-headings\": true (Entities and Materials) has its index split under headings: with no '### In this grimoire', when that first table sits under a heading, it and the first table linking pages under every other heading at the same level are the index, each a group named after its heading, in README order, even when there is only one; columns come from the first table, and one with other column headings is a warning. index is 'rows' when the table gives one item per row, or 'grid' when its rows link several different pages, so each cell (or each run of side-by-side cells linking the same page) is one item; it records how the README is written, not how to show it. columns are the table's headings, when its header row isn't blank. contents is [{name, entries: [item]}], where name is a bold full-width group row, the heading of a split index's table, or null. An item is {id} (a page) or {category} (a subcategory), with its first picture as image {src, alt}, its wording as markdown in text (one string per cell in a row, kept empty to line up with columns when there are any; one string per line in a grid cell), and any line wholly in <sub> in notes. A page or subcategory the index leaves out goes last, with a warning, unless the README links it in the running text of the index's own section, not in another table or a code example (Planets' note about Eris under its grid), when it goes last quietly; a link to one that doesn't exist is a warning; one listed twice stays in its first place, with a warning; a row or cell that links nothing is a warning, since it is not carried. body is every part of the README below the header, in order, as prose sections like an entry's body ($defs/body): text above the first heading is a section with no heading, and a {\"type\": \"contents\"} block stands where the index table was (in a split index, one per table, naming its group: {\"type\": \"contents\", \"group\": \"Gnostic\"}). In README text, a link to a category's README points at the category (grimoire:divination/tarot), and a link to a helper file like _template.md keeps only its words. A README that is missing, or has no index table, gives its pages in file order, with a warning; a parent folder's README with no index table gives its subcategories in folder order without one, since it may link them another way (Astrology's See more line)."
+  },
+  "$defs": {
+    "id": {
+      "description": "An entry's id: its file path without .md or a pages/ folder, e.g. 'entities/hermes' or 'astrology/signs/aries' (from astrology/signs/pages/aries.md).",
+      "type": "string",
+      "pattern": "^[a-z0-9-]+(/[a-z0-9-]+)*$"
+    },
+    "item": {
+      "description": "One item from a · list. ref is set only when the item has its own page in the grimoire; no ref means no page (yet). The compiler fills ref on every build.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The item, plain text, without ✦ or the qualifier."
+        },
+        "qualifier": {
+          "type": "string",
+          "description": "Text in *(italic brackets)* after the item, e.g. 'Latin' or 'Valentinian'."
+        },
+        "note": {
+          "type": "string",
+          "description": "Explanatory text following an item, after a dash, e.g. '9 — nine Muses'. Each category schema says where notes are allowed."
+        },
+        "modern": {
+          "type": "boolean",
+          "default": false,
+          "description": "true when the item is marked ✦."
+        },
+        "ref": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      },
+      "minItems": 1
+    },
+    "linked_row": {
+      "description": "A row of a two-column table whose left column names something, e.g. Related figures, Offered to, Appears in. Several names in one row are divided by ·, commas or 'and'.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "ref": {
+          "$ref": "#/$defs/id"
+        },
+        "members": {
+          "$ref": "#/$defs/items",
+          "description": "Set when the left column names several things at once, e.g. 'Hades and Persephone' or 'Iao · Eloaios': one item per name, each with its own ref. Absent when the whole name has a page."
+        },
+        "description": {
+          "type": "string",
+          "description": "The right-hand column, plain text."
+        }
+      },
+      "required": [
+        "name",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "src": {
+          "type": "string",
+          "description": "Path from the repo root, e.g. 'entities/pages/images/hermes.jpg'. The page writes it relative to itself; the compiler rewrites it so the bundle maker can find every image."
+        },
+        "alt": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "string",
+          "description": "The <sub> credit line in the header, kept as markdown (italics mark titles).",
+          "x-from": "caption"
+        }
+      },
+      "required": [
+        "src",
+        "alt"
+      ],
+      "additionalProperties": false,
+      "x-from": "image"
+    },
+    "subtitle": {
+      "description": "The ### line under the image: the name (or opening words) in the original language, then its meaning.",
+      "type": "object",
+      "properties": {
+        "original": {
+          "type": "string"
+        },
+        "meanings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "meanings_are": {
+          "enum": [
+            "alternatives",
+            "together"
+          ],
+          "description": "'alternatives' when the page joins them with 'or', 'together' when with a comma (e.g. Mnemosyne)."
+        }
+      },
+      "required": [
+        "original"
+      ],
+      "additionalProperties": false,
+      "x-from": "subtitle"
+    },
+    "citation": {
+      "description": "One source, kept as markdown so titles stay in italics.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "modern": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "key_sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/citation"
+      },
+      "x-from": "section:Key sources"
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "x-from": "line:Keywords"
+    },
+    "base": {
+      "description": "Fields every entry has.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id",
+          "x-from": "file"
+        },
+        "path": {
+          "type": "string",
+          "description": "The page's path in the repo, e.g. 'entities/pages/hermes.md'.",
+          "x-from": "file"
+        },
+        "title": {
+          "type": "string",
+          "x-from": "title"
+        },
+        "image": {
+          "$ref": "#/$defs/image"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Every ## and ### heading in the body (below the header's --- divider), in order. Long texts use ## for their numbered parts. The header's ### subtitle is not included. The prose itself is in body.",
+          "x-from": "sections"
+        },
+        "body": {
+          "$ref": "#/$defs/body",
+          "x-from": "body"
+        }
+      },
+      "required": [
+        "id",
+        "path",
+        "title",
+        "sections"
+      ]
+    },
+    "body": {
+      "description": "The page's prose sections in page order, each broken into blocks the decoder can lay out. Empty sections are left out.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/prose_section"
+      }
+    },
+    "prose_section": {
+      "type": "object",
+      "properties": {
+        "heading": {
+          "type": "string"
+        },
+        "level": {
+          "type": "integer",
+          "enum": [
+            2,
+            3
+          ],
+          "description": "2 for a ## part of a long text, 3 for a ### section."
+        },
+        "anchor": {
+          "type": "string",
+          "description": "The heading's link anchor, as GitHub makes it: '1. The vision' is '1-the-vision'."
+        },
+        "personal": {
+          "const": true,
+          "description": "From x-prose-sections: the owner's own material, which a public build can leave out."
+        },
+        "range": {
+          "type": "string",
+          "description": "A text part's line or section range, from the page's Contents list, e.g. '1.1–2.25'."
+        },
+        "links": {
+          "type": "array",
+          "description": "On a text's Contents section: the Contents list's links in page order, so a reader can follow the page's own Contents (the Gospel of Thomas links 8 places, not each of its parts).",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {"type": "string", "description": "The link's words, e.g. '1–20'."},
+              "anchor": {"type": "string", "description": "The part it points at, e.g. 'saying-1'."}
+            },
+            "required": ["text", "anchor"],
+            "additionalProperties": false
+          }
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          }
+        },
+        "original": {
+          "$ref": "#/$defs/original"
+        },
+        "subsections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/subsection"
+          }
+        }
+      },
+      "required": [
+        "heading",
+        "level",
+        "anchor"
+      ],
+      "additionalProperties": false
+    },
+    "original": {
+      "description": "The original-language text that goes with a section's translation: the first Greek or Coptic fold-out in it, or a ### Greek / ### Coptic section right after it. Any other original-language fold-out (a second one, or one inside another fold-out or a quote) stays in place as an 'original' block.",
+      "type": "object",
+      "properties": {
+        "language": {
+          "type": "string"
+        },
+        "range": {
+          "type": "string",
+          "description": "The span named in the fold-out's label, e.g. 'Coptic · 1.1–2.25' gives '1.1–2.25'."
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          }
+        }
+      },
+      "required": [
+        "language",
+        "blocks"
+      ],
+      "additionalProperties": false
+    },
+    "subsection": {
+      "description": "A #### heading inside a section, with what it is about when the page says so.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "type": "string"
+        },
+        "level": {
+          "const": 4
+        },
+        "anchor": {
+          "type": "string"
+        },
+        "placement": {
+          "description": "A natal chart note. Sign pages: '#### Sun in Cancer' gives body and sign; '#### Lover's Moon in Aquarius' adds person 'lover' (synastry, not the owner's chart). House pages: '#### Mars Ruling the 10th' gives body and rules.",
+          "type": "object",
+          "properties": {
+            "body": {
+              "type": "string"
+            },
+            "sign": {
+              "type": "string"
+            },
+            "rules": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "person": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "body"
+          ],
+          "additionalProperties": false
+        },
+        "number": {
+          "type": "integer",
+          "description": "Numerology: the owner's number, from '#### Life Path — 1'."
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          }
+        }
+      },
+      "required": [
+        "heading",
+        "level",
+        "anchor"
+      ],
+      "additionalProperties": false
+    },
+    "block": {
+      "description": "One piece of prose. Text fields hold markdown: Markdown as written (italics, bold, <sup> markers). Links to other pages point at entry ids, e.g. [Hipponion](grimoire:texts/orphic-gold-tablets/hipponion) or (grimoire:astrology/signs/taurus#mars-in-taurus); links within the page stay #anchor.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "contents appears only in a README's body (readmes), where its index table stood; the index itself is the readme's contents.",
+          "enum": [
+            "paragraph",
+            "list",
+            "verse",
+            "quote",
+            "table",
+            "image",
+            "note",
+            "collapsible",
+            "original",
+            "contents"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "group": {
+          "description": "On a contents block in a README whose index is split under headings: the name of the group whose table stood here.",
+          "type": "string"
+        },
+        "segments": {
+          "description": "A paragraph of a text with section or line markers: each segment starts at a marker n (e.g. '1.5'); a first segment without n is text before any marker.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "n": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "ordered": {
+          "type": "boolean"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List items; an item with several paragraphs separates them with a blank line."
+        },
+        "lines": {
+          "description": "Verse: one entry per line, with its line number n when the page gives one. Consecutive verse blocks are stanzas.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "n": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "header": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "src": {
+          "type": "string",
+          "description": "Image path from the repo root."
+        },
+        "alt": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "string",
+          "description": "The <sub> line right under an image."
+        },
+        "marker": {
+          "type": "string",
+          "description": "A note's footnote number, from <sub><sup>1</sup> …</sub>."
+        },
+        "label": {
+          "type": "string",
+          "description": "A collapsible's <summary> text, e.g. 'In my chart'."
+        },
+        "chart": {
+          "const": true,
+          "description": "An 'In my chart' fold-out: the owner's own chart reading."
+        },
+        "calculation": {
+          "const": true,
+          "description": "A numerology 'Calculation' fold-out: how the owner's number was worked out."
+        },
+        "language": {
+          "type": "string",
+          "description": "An original block's language, e.g. 'Greek'."
+        },
+        "range": {
+          "type": "string",
+          "description": "An original block's span, from its fold-out label."
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          },
+          "description": "What a quote, collapsible or original holds."
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "paragraph"
+              }
+            }
+          },
+          "then": {
+            "oneOf": [
+              {
+                "required": [
+                  "text"
+                ]
+              },
+              {
+                "required": [
+                  "segments"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "list"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ordered",
+              "items"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "verse"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "lines"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "quote"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "blocks"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "table"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "rows"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "image"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "src"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "note"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "text"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "collapsible"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "label"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "original"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "language",
+              "blocks"
+            ]
+          }
+        }
+      ],
+      "additionalProperties": false
+    }
+  }
+}

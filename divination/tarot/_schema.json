@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grimoire.invalid/divination/tarot/_schema.json",
+  "schema_version": 1,
+  "entry_type": "divination.tarot",
+  "title": "Tarot card",
+  "description": "The facts the compiler may take from one page in this category and write to database.json. Holds no entries itself.",
+  "x-readme": true,
+  "x-prose-sections": [
+    {
+      "heading": "Notes",
+      "personal": true
+    }
+  ],
+  "allOf": [
+    {
+      "$ref": "../../_system/_defs.json#/$defs/base"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "traditions": {
+      "$ref": "../../_system/_defs.json#/$defs/items",
+      "x-from": "traditions"
+    },
+    "number": {
+      "type": "string",
+      "x-from": "line:Number",
+      "description": "Roman numeral as written on the page; 0 for the Fool. Major Arcana only.",
+      "enum": [
+        "0",
+        "I",
+        "II",
+        "III",
+        "IV",
+        "V",
+        "VI",
+        "VII",
+        "VIII",
+        "IX",
+        "X",
+        "XI",
+        "XII",
+        "XIII",
+        "XIV",
+        "XV",
+        "XVI",
+        "XVII",
+        "XVIII",
+        "XIX",
+        "XX",
+        "XXI"
+      ]
+    },
+    "also_called": {
+      "$ref": "../../_system/_defs.json#/$defs/items",
+      "x-from": "line:Also called"
+    },
+    "golden_dawn_title": {
+      "type": "string",
+      "x-from": "line:Title",
+      "description": "The card's title from the Golden Dawn's Book T, without the italics."
+    },
+    "upright": {
+      "$ref": "../../_system/_defs.json#/$defs/items",
+      "x-from": "line:Upright",
+      "items": {
+        "not": {
+          "required": [
+            "note"
+          ]
+        }
+      },
+      "description": "Bare items: no notes on this line."
+    },
+    "reversed": {
+      "$ref": "../../_system/_defs.json#/$defs/items",
+      "x-from": "line:Reversed",
+      "items": {
+        "not": {
+          "required": [
+            "note"
+          ]
+        }
+      },
+      "description": "Bare items: no notes on this line."
+    },
+    "correspondences": {
+      "type": "object",
+      "x-from": "table:Correspondences",
+      "properties": {
+        "astrology": {
+          "$ref": "../../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Astrology",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        },
+        "element": {
+          "$ref": "../../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Element"
+        },
+        "symbols": {
+          "$ref": "../../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Symbols",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row. Only objects that appear on all four: the Marseille, Rider-Waite-Smith and Thoth cards, and the page's own image. Use the names other pages already use."
+        }
+      },
+      "additionalProperties": false
+    },
+    "key_sources": {
+      "$ref": "../../_system/_defs.json#/$defs/key_sources"
+    }
+  },
+  "required": [
+    "number",
+    "golden_dawn_title",
+    "upright",
+    "reversed"
+  ],
+  "unevaluatedProperties": false
+}

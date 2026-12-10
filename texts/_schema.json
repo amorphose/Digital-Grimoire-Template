@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grimoire.invalid/texts/_schema.json",
+  "schema_version": 1,
+  "entry_type": "text",
+  "x-collections": true,
+  "title": "Text",
+  "description": "The facts the compiler may take from one page in this category and write to database.json. Holds no entries itself. Covers text pages only; a collection's README.md is not a text entry.",
+  "x-prose-sections": [
+    {
+      "heading": "Contents"
+    },
+    {
+      "heading": "Translation"
+    },
+    {
+      "heading": "Original"
+    },
+    {
+      "heading": "Notes"
+    },
+    {
+      "heading": "*",
+      "description": "Long texts: each remaining body ## or ### heading is one part of the text (e.g. 'Saying 1' or '1. The revelation to John'), holding its translation and the original. See x-prose-sections-rules in _system/_defs.json."
+    }
+  ],
+  "allOf": [
+    {
+      "$ref": "../_system/_defs.json#/$defs/base"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "collection": {
+      "$ref": "../_system/_defs.json#/$defs/id",
+      "x-from": "file",
+      "description": "The folder the text sits in, e.g. 'texts/orphic-gold-tablets', when it belongs to a collection."
+    },
+    "subtitle": {
+      "$ref": "../_system/_defs.json#/$defs/subtitle",
+      "description": "Opening words in the original, then in English."
+    },
+    "summary": {
+      "type": "string",
+      "x-from": "summary"
+    },
+    "traditions": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "traditions"
+    },
+    "also_called": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "line:Also called"
+    },
+    "date": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "line:Date"
+    },
+    "language": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "line:Language"
+    },
+    "genre": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "line:Genre"
+    },
+    "part_of": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "line:Part of"
+    },
+    "themes": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "line:Themes",
+      "description": "Themes that name a figure with a page (e.g. Barbelo) get its ref."
+    },
+    "sources": {
+      "type": "object",
+      "x-from": "table:Sources",
+      "properties": {
+        "translation": {
+          "type": "array",
+          "items": {
+            "$ref": "../_system/_defs.json#/$defs/citation"
+          },
+          "x-from": "table:Sources/Translation"
+        },
+        "original_text": {
+          "type": "array",
+          "items": {
+            "$ref": "../_system/_defs.json#/$defs/citation"
+          },
+          "x-from": "table:Sources/* text",
+          "description": "The row is labelled Original text, or by its language, e.g. Greek text."
+        },
+        "fragments": {
+          "type": "array",
+          "items": {
+            "$ref": "../_system/_defs.json#/$defs/citation"
+          },
+          "x-from": "table:Sources/*[Ff]ragments",
+          "description": "Other surviving copies of parts of the text, when there are any. The row is labelled Fragments, or by their language, e.g. Greek fragments."
+        },
+        "first_published": {
+          "type": "array",
+          "items": {
+            "$ref": "../_system/_defs.json#/$defs/citation"
+          },
+          "x-from": "table:Sources/First published",
+          "description": "Where the text was first published, when that is worth recording."
+        },
+        "other_translations": {
+          "type": "array",
+          "items": {
+            "$ref": "../_system/_defs.json#/$defs/citation"
+          },
+          "x-from": "table:Sources/Other translations"
+        },
+        "related": {
+          "type": "array",
+          "items": {
+            "$ref": "../_system/_defs.json#/$defs/linked_row"
+          },
+          "x-from": "table:Sources/Related"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "subtitle",
+    "summary"
+  ],
+  "unevaluatedProperties": false
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grimoire.invalid/spells/_schema.json",
+  "schema_version": 1,
+  "entry_type": "spell",
+  "title": "Spell",
+  "description": "The facts the compiler may take from one page in this category and write to database.json. Holds no entries itself.",
+  "x-readme": true,
+  "x-prose-sections": [
+    {
+      "heading": "Equipment"
+    },
+    {
+      "heading": "Method"
+    },
+    {
+      "heading": "Invocation"
+    },
+    {
+      "heading": "Notes",
+      "personal": true
+    },
+    {
+      "heading": "*",
+      "description": "Other prose sections not matched by an explicit heading, such as Names to write, Names to speak, Name to speak or Characters to draw. Original-language text in a <details> block belongs to the section it sits in."
+    }
+  ],
+  "allOf": [
+    {
+      "$ref": "../_system/_defs.json#/$defs/base"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "traditions": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "traditions"
+    },
+    "called_on": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "line:Called on",
+      "description": "The entities or powers the spell calls on. ref points to their page in the grimoire, when there is one."
+    },
+    "type": {
+      "$ref": "../_system/_defs.json#/$defs/items",
+      "x-from": "line:Type",
+      "description": "What kind of spell it is, e.g. dream request, love spell, drink."
+    },
+    "timing": {
+      "type": "string",
+      "x-from": "line:Timing"
+    },
+    "purpose": {
+      "type": "string",
+      "x-from": "line:Purpose"
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "$ref": "../_system/_defs.json#/$defs/linked_row"
+      },
+      "x-from": "table:Materials",
+      "description": "Every material the spell uses, with what kind and how much. ref points to its materials page, when there is one."
+    },
+    "key_sources": {
+      "$ref": "../_system/_defs.json#/$defs/key_sources"
+    }
+  },
+  "required": [
+    "type",
+    "purpose"
+  ],
+  "unevaluatedProperties": false
+}

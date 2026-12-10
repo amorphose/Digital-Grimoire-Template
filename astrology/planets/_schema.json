@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grimoire.invalid/astrology/planets/_schema.json",
+  "schema_version": 1,
+  "entry_type": "astrology.planet",
+  "title": "Planet",
+  "description": "The facts the compiler may take from one page in this category and write to database.json. Holds no entries itself.",
+  "x-readme": true,
+  "x-prose-sections": [
+    {
+      "heading": "Lore"
+    },
+    {
+      "heading": "Notes",
+      "personal": true
+    }
+  ],
+  "allOf": [
+    {
+      "$ref": "../../_system/_defs.json#/$defs/base"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "glyph": {
+      "type": "string",
+      "x-from": "glyph",
+      "description": "Without the U+FE0E text selector."
+    },
+    "subtitle": {
+      "$ref": "../../_system/_defs.json#/$defs/subtitle"
+    },
+    "summary": {
+      "type": "string",
+      "x-from": "summary"
+    },
+    "also_called": {
+      "$ref": "../../_system/_defs.json#/$defs/items",
+      "x-from": "line:Also called"
+    },
+    "cycle": {
+      "type": "string",
+      "x-from": "line:Cycle"
+    },
+    "nature": {
+      "type": "string",
+      "x-from": "line:Nature"
+    },
+    "sect": {
+      "type": "string",
+      "x-from": "line:Sect"
+    },
+    "joy": {
+      "$ref": "../../_system/_defs.json#/$defs/item",
+      "x-from": "line:Joy",
+      "description": "The house, e.g. name '12th house', ref 'astrology/houses/twelfth'."
+    },
+    "rules": {
+      "$ref": "../../_system/_defs.json#/$defs/items",
+      "x-from": "line:Rules"
+    },
+    "exaltation": {
+      "$ref": "../../_system/_defs.json#/$defs/items",
+      "x-from": "line:Exaltation"
+    },
+    "detriment": {
+      "$ref": "../../_system/_defs.json#/$defs/items",
+      "x-from": "line:Detriment"
+    },
+    "fall": {
+      "$ref": "../../_system/_defs.json#/$defs/items",
+      "x-from": "line:Fall"
+    },
+    "keywords": {
+      "$ref": "../../_system/_defs.json#/$defs/keywords"
+    },
+    "correspondences": {
+      "type": "object",
+      "x-from": "table:Correspondences",
+      "properties": {
+        "day": {
+          "$ref": "../../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Day",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        },
+        "metal": {
+          "$ref": "../../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Metal",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        },
+        "number": {
+          "$ref": "../../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Number"
+        },
+        "color": {
+          "$ref": "../../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Color"
+        },
+        "stones": {
+          "$ref": "../../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Stones",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        },
+        "plants": {
+          "$ref": "../../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Plants",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        },
+        "animals": {
+          "$ref": "../../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Animals",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        },
+        "body": {
+          "$ref": "../../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Body",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        },
+        "symbols": {
+          "$ref": "../../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Symbols",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        },
+        "tarot": {
+          "$ref": "../../_system/_defs.json#/$defs/items",
+          "x-from": "table:Correspondences/Tarot",
+          "items": {
+            "not": {
+              "required": [
+                "note"
+              ]
+            }
+          },
+          "description": "Bare items: no notes on this row."
+        }
+      },
+      "additionalProperties": false
+    },
+    "key_sources": {
+      "$ref": "../../_system/_defs.json#/$defs/key_sources"
+    }
+  },
+  "required": [
+    "glyph",
+    "subtitle",
+    "summary"
+  ],
+  "unevaluatedProperties": false
+}

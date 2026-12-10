@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grimoire.invalid/astrology/observations/_schema.json",
+  "schema_version": 1,
+  "entry_type": "astrology.observation",
+  "title": "Observation",
+  "description": "The facts the compiler may take from one page in this category and write to database.json. Holds no entries itself. Observations are personal: one page per kind of sky event I have seen, with each sighting as a row in Viewings. Pages sit in astrology/observations/pages/.",
+  "x-readme": true,
+  "x-prose-sections": [
+    {
+      "heading": "Notes",
+      "personal": true
+    }
+  ],
+  "allOf": [
+    {
+      "$ref": "../../_system/_defs.json#/$defs/base"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "summary": {
+      "type": "string",
+      "description": "What happens in the sky, in one line, e.g. 'The Moon passes in front of Jupiter and hides it from view'.",
+      "x-from": "summary"
+    },
+    "bodies": {
+      "$ref": "../../_system/_defs.json#/$defs/items",
+      "description": "The planets and stars taking part, without glyphs.",
+      "x-from": "line:Bodies"
+    },
+    "viewings": {
+      "type": "array",
+      "description": "One item per sighting, oldest first.",
+      "x-from": "table:Viewings",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "YYYY-MM-DD, from the Date column (written on the page as e.g. 'October 6, 2026')."
+          },
+          "time": {
+            "type": "string",
+            "description": "The Time column as written: one local time ('3:26 AM EST') or a span ('4:21 to 5:21 AM EDT'), with the time zone."
+          },
+          "in_the_sky": {
+            "type": "string",
+            "description": "The In the sky column as written: tropical sign and degree of each body, and anything else worth noting (e.g. the Moon's phase)."
+          },
+          "seen_from": {
+            "type": "string",
+            "description": "City and state."
+          }
+        },
+        "required": [
+          "date",
+          "time",
+          "in_the_sky",
+          "seen_from"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "gallery": {
+      "type": "array",
+      "description": "The photos in the framed table under the Gallery heading, left to right, each with the <sub> caption beneath it. Absent when the page has no Gallery.",
+      "x-from": "table:Gallery",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "src": {
+            "type": "string",
+            "description": "Path from the repo root, e.g. 'astrology/observations/pages/images/x.jpg'."
+          },
+          "alt": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string",
+            "description": "The <sub> line under the photo, kept as markdown."
+          }
+        },
+        "required": [
+          "src",
+          "alt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "summary",
+    "bodies",
+    "viewings"
+  ],
+  "unevaluatedProperties": false
+}
